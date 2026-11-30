@@ -207,8 +207,11 @@
     <input id="pPhone" type="tel" autocomplete="tel" maxlength="30">
     <label for="pEmail">Email</label>
     <input id="pEmail" type="email" autocomplete="email" maxlength="100">
-    <label for="pEmergency">Emergency contact</label>
-    <input id="pEmergency" type="text" maxlength="120" placeholder="Name and phone number">
+    <label for="pEmergency">Emergency contact name</label>
+    <input id="pEmergency" type="text" maxlength="80" autocomplete="off" placeholder="Name (and relationship)">
+    <label for="pEmergencyPhone">Emergency contact phone number</label>
+    <input id="pEmergencyPhone" type="tel" maxlength="30" autocomplete="off" placeholder="(780) 555-0142">
+    <p style="margin:6px 0 0;color:#666;font-size:14px">Allergies or medical notes: add them in the Safety Management System under Settings. Only your leaders can see them there.</p>
     <button class="btn-in" id="pSaveBtn">Save</button>
     <button class="btn-plain" style="background:#888" id="pBackBtn">Back</button>
     <div id="pMsg" class="msg"></div>

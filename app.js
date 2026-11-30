@@ -347,19 +347,30 @@
     if (!online()) { msg('mainMsg', 'No signal. Your profile can be changed when you have signal.'); return; }
     profilePhoto = null;
     $('pName').textContent = state.name; setImg('pPhoto', state.photo);
-    ['pPhone', 'pEmail', 'pEmergency'].forEach(function (id) { $(id).value = ''; $(id).disabled = true; });
+    ['pPhone', 'pEmail', 'pEmergency', 'pEmergencyPhone'].forEach(function (id) { $(id).value = ''; $(id).disabled = true; });
     $('pSaveBtn').disabled = true; msg('pMsg', 'Loading…', 'warn');
     inProfile = true; show('profile');
     callApi('getProfile', [phoneId()], 20000).then(function (p) {
-      $('pPhone').value = p.phone || ''; $('pEmail').value = p.email || ''; $('pEmergency').value = p.emergency || '';
+      $('pPhone').value = p.phone || ''; $('pEmail').value = p.email || '';
+      var em = splitEmergency(p.emergency); $('pEmergency').value = em.name; $('pEmergencyPhone').value = em.phone;
       if (p.photo) setImg('pPhoto', p.photo);
-      ['pPhone', 'pEmail', 'pEmergency'].forEach(function (id) { $(id).disabled = false; });
+      ['pPhone', 'pEmail', 'pEmergency', 'pEmergencyPhone'].forEach(function (id) { $(id).disabled = false; });
       $('pSaveBtn').disabled = false; msg('pMsg', '');
     }, function (e) { msg('pMsg', e.message); });
   }
+  // Emergency contact is still ONE cell on the sheet ("Name, phone"), so the Apps Script needs no change.
+  function splitEmergency(v) {
+    v = String(v || '').trim();
+    var m = v.match(/^(.*?)[\s,;:–—-]*(\+?1?[\s.-]*\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?)\s*$/i);
+    return m ? { name: m[1].trim(), phone: m[2].trim() } : { name: v, phone: '' };
+  }
   function saveProfile() {
-    var b = $('pSaveBtn'); b.disabled = true; b.textContent = 'Saving…'; msg('pMsg', '');
-    var data = { phone: $('pPhone').value, email: $('pEmail').value, emergency: $('pEmergency').value };
+    var b = $('pSaveBtn');
+    var en = $('pEmergency').value.trim(), ep = $('pEmergencyPhone').value.trim();
+    if (en && !ep) { msg('pMsg', 'Please add a phone number for your emergency contact.'); $('pEmergencyPhone').focus(); return; }
+    if (ep && (ep.replace(/\D/g, '').length < 10)) { msg('pMsg', 'That emergency phone number looks too short. Include the area code.'); $('pEmergencyPhone').focus(); return; }
+    b.disabled = true; b.textContent = 'Saving…'; msg('pMsg', '');
+    var data = { phone: $('pPhone').value, email: $('pEmail').value, emergency: [en, ep].filter(Boolean).join(', ') };
     if (profilePhoto) data.photoData = profilePhoto;
     callApi('saveProfile', [phoneId(), data], 30000).then(function (p) {
       b.disabled = false; b.textContent = 'Save';
